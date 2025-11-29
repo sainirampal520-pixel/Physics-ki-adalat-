@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics ki Adalat - Clone of PW for CBSE Physics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"> <!-- Icons like PW -->
+    <style>
+        body { font-family: 'Roboto', sans-serif; margin: 0; padding: 0; background: #f8f9fa; color: #333; }
+        header { background: linear-gradient(90deg, #007bff, #0056b3); color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; }
+        nav { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+        .hero { background: url('https://via.placeholder.com/1200x500?text=Physics+ki+Adalat+-+PW+Clone') no-repeat center/cover; height: 500px; display: flex; align-items: center; justify-content: center; color: white; text-align: center; }
+        .hero h2 { font-size: 3em; margin: 0; }
+        .hero p { font-size: 1.2em; }
+        .btn { background: #ff5722; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .section { max-width: 1200px; margin: 40px auto; padding: 20px; }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .course-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .course-card:hover { transform: translateY(-5px); }
+        .course-card img { width: 100%; height: 200px; object-fit: cover; }
+        .course-card h3 { margin: 15px; }
+        .course-card p { margin: 0 15px 15px; }
+        .dashboard { display: none; }
+        .admin { display: none; padding: 20px; background: white; margin: 20px auto; max-width: 800px; border-radius: 10px; }
+        .form-group { margin-bottom: 15px; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        footer { background: #333; color: white; text-align: center; padding: 20px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div><h1>Physics ki Adalat</h1></div>
+            <div>
+                <a href="#home">Home</a>
+                <a href="#courses">Courses</a>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#doubt-court">Doubt Court</a>
+                <a href="#admin">Admin</a>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div>
+            <h2>Welcome to Physics ki Adalat</h2>
+            <p>Your Verdict on Physics Doubts – PW-Inspired for CBSE 11th & 12th</p>
+            <a href="#courses" class="btn">Explore Courses</a>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Featured Courses</h2>
+        <div class="courses-grid" id="featured-courses">
+            <!-- Dynamic content loaded via JS -->
+        </div>
+    </section>
+
+    <section id="courses" class="section">
+        <h2>All Courses</h2>
+        <div class="courses-grid" id="all-courses">
+            <!-- Courses for 11th/12th -->
+        </div>
+    </section>
+
+    <section id="dashboard" class="section dashboard">
+        <h2>Your Dashboard</h2>
+        <p>Track your progress and enrolled courses.</p>
+        <div id="user-courses"></div>
+        <button id="login-btn" class="btn">Login/Signup</button>
+    </section>
+
+    <section id="doubt-court" class="section">
+        <h2>Doubt Court</h2>
+        <p>Post your physics questions – get verdicts from experts!</p>
+        <form id="doubt-form">
+            <textarea placeholder="Describe your doubt..." required></textarea>
+            <button type="submit" class="btn">Submit Doubt</button>
+        </form>
+        <div id="doubts-list"></div>
+    </section>
+
+    <section id="admin" class="admin">
+        <h2>Admin Panel</h2>
+        <form id="login-form" class="hidden">
+            <div class="form-group">
+                <input type="text" id="admin-user" placeholder="Username" required>
+                <input type="password" id="admin-pass" placeholder="Password" required>
+                <button type="submit" class="btn">Login</button>
+            </div>
+        </form>
+        <div id="admin-panel" class="hidden">
+            <h3>Manage Courses</h3>
+            <form id="course-form">
+                <select id="course-class" required>
+                    <option value="11th">Class 11th</option>
+                    <option value="12th">Class 12th</option>
+                </select>
+                <input type="text" id="course-title" placeholder="Title" required>
+                <textarea id="course-desc" placeholder="Description" required></textarea>
+                <input type="url" id="course-video" placeholder="Video URL" required>
+                <button type="submit" class="btn">Add Course</button>
+            </form>
+            <div id="admin-courses"></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2023 Physics ki Adalat. Inspired by PW – All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Sample data (replace with API calls)
+        let courses = JSON.parse(localStorage.getItem('courses')) || [
+            { class: '11th', title: 'Physical World & Units', desc: 'Intro to physics.', video: 'https://www.youtube.com/embed/sample1' },
+            { class: '12th', title: 'Electric Charges & Fields', desc: 'Coulomb\'s law.', video: 'https://www.youtube.com/embed/sample2' }
+        ];
+        let userCourses = JSON.parse(localStorage.getItem('userCourses')) || [];
+        let doubts = JSON.parse(localStorage.getItem('doubts')) || [];
+        let isLoggedIn = false;
+        let isAdmin = false;
+
+        // Load courses
+        function loadCourses() {
+            const featured = document.getElementById('featured-courses');
+            const all = document.getElementById('all-courses');
+            const adminList = document.getElementById('admin-courses');
+            featured.innerHTML = '';
+            all.innerHTML = '';
+            adminList.innerHTML = '';
+            courses.forEach((course, index) => {
+                const card = `<div class="course-card">
+                    <img src="https://via.placeholder.com/300x200?text=${course.title}" alt="${course.title}">
+                    <h3>${course.title}</h3>
+                    <p>${course.desc}</p>
+                    <a href="${course.video}" class="btn">Watch Video</a>
+                    <button onclick="enroll(${index})" class="btn">Enroll</button>
+                    ${isAdmin ? `<button onclick="deleteCourse(${index})" class="btn" style="background:red;">Delete</button>` : ''}
+                </div>`;
+                all.innerHTML += card;
+                if (index < 2) featured.innerHTML += card;
+                if (isAdmin) adminList.innerHTML += card;
+            });
+        }
+
+        // Enroll in course
+        function enroll(index) {
+            if (!isLoggedIn) alert('Please login first!');
+            else {
+                userCourses.push(courses[index]);
+                localStorage.setItem('userCourses', JSON.stringify(userCourses));
+                loadDashboard();
+            }
+        }
+
+        // Load dashboard
+        function loadDashboard() {
+            const dash = document.getElementById('user-courses');
+            dash.innerHTML = userCourses.map(c => `<div class="course-card"><h3>${c.title}</h3><p>Progress: 50%</p></div>`).join('');
+        }
+
+        // Doubt court
+        document.getElementById('doubt-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const doubt = e.target.querySelector('textarea').value;
+            doubts.push(doubt);
+            localStorage.setItem('doubts', JSON.stringify(doubts));
+            loadDoubts();
+            e.target.reset();
+        });
+
+        function loadDoubts() {
+            document.getElementById('doubts-list').innerHTML = doubts.map(d => `<p><strong>Doubt:</strong> ${d}</p>`).join('');
+        }
+
+        // Admin login
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('admin-user').value;
+            const pass = document.getElementById('admin-pass').value;
+            if (user === 'admin' && pass === 'password') {
+                isAdmin = true;
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                loadCourses();
+            }
+        });
+
+        // Add course
+        document.getElementById('course-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newCourse = {
+                class: document.getElementById('course-class').value,
+                title: document.getElementById('course-title').value,
+                desc: document.getElementById('course-desc').value,
+                video: document.getElementById('course-video').value
+            };
+            courses.push(newCourse);
+            localStorage.setItem('courses', JSON.stringify(courses));
+            loadCourses();
+            e.target.reset();
+        });
+
+        // Delete course
+        function deleteCourse(index) {
+            courses.splice(index, 1);
+            localStorage.setItem('courses', JSON.stringify(courses));
+            loadCourses();
+        }
+
+        // Navigation
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.getAttribute('href').substring(1);
+                document.querySelectorAll('.section, .dashboard, .admin').forEach(sec => sec.style.display = 'none');
+                document.getElementById(target).style.display = 'block';
+            });
+        });
+
+        // Login button
+        document.getElementById('login-btn').addEventListener('click', () => {
+            isLoggedIn = true;
+            document.getElementById('dashboard').style.display = 'block';
+            loadDashboard();
+        });
+
+        // Initial load
+        loadCourses();
+        loadDoubts();
+    </script>
+</body>
+</html>
